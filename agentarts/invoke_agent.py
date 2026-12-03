@@ -84,8 +84,12 @@ def minimal_payload() -> dict:
 
 def full_payload() -> dict:
     tasks = []
+    from data_io import REQUIRED_MIN, require_columns
+
     with open(DATA, encoding="utf-8") as f:
-        for r in csv.DictReader(f):
+        reader = csv.DictReader(f)
+        require_columns(reader.fieldnames, REQUIRED_MIN, DATA)
+        for r in reader:
             r = {(k or "").strip(): (v or "").strip() for k, v in r.items()}
             units = [u.strip() for u in (r.get("unit_ids") or "").split(";") if u.strip()]
             sw = [s.strip() for s in (r.get("switches") or "").split("|") if s.strip()]

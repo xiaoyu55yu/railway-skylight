@@ -32,8 +32,12 @@ MAX_CANDIDATES = 5
 
 def load_windows() -> list[dict]:
     groups: dict[tuple, list[dict]] = {}
+    from data_io import REQUIRED_MIN, require_columns
+
     with open(DATA, encoding="utf-8-sig") as f:
-        for r in csv.DictReader(f):
+        reader = csv.DictReader(f)
+        require_columns(reader.fieldnames, REQUIRED_MIN, DATA)
+        for r in reader:
             ws = (r.get("window_start") or "").strip()
             we = (r.get("window_end") or "").strip()
             if not ws or not we:
